@@ -65,17 +65,135 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-s
 <section id="about" style="padding:0 0 55px"><div class="eyebrow">Built for car people</div><h2 style="font-size:30px;letter-spacing:-1px">From factory fresh to fully forged.</h2><p style="color:var(--muted);max-width:650px">AutoForge is being built in stages: polished interface first, then an expanding model-and-year catalog, then detailed 3D cars and deeper customization. Brand names are used to identify vehicle choices; official logos and proprietary 3D assets require permission or appropriate licenses.</p></section>
 </main><footer class="wrap"><span>© 2026 AutoForge • Build your dream. Forge your machine.</span><span>Made for the open road.</span></footer>
 <script>
-const brandSelect=document.querySelector("#brandSelect"),modelSelect=document.querySelector("#modelSelect"),yearSelect=document.querySelector("#yearSelect");
+const brandSelect=document.querySelector("#brandSelect");
+const modelSelect=document.querySelector("#modelSelect");
+const yearSelect=document.querySelector("#yearSelect");
+const modelSearch=document.querySelector("#modelSearch");
+const brandSearch=document.querySelector("#brandSearch");
 let vehicleCatalog={};
-async function loadCatalog(){try{const r=await fetch("./data/vehicle-catalog.json");if(!r.ok)throw new Error("Catalog fetch failed");vehicleCatalog=await r.json();chooseBrand(brandSelect.value);document.querySelector("#status").textContent="Model catalog loaded. Choose a model and year."; }catch(e){document.querySelector("#status").textContent="Catalog is loading or unavailable. Refresh after the site deploys.";}}
-function chooseBrand(name){brandSelect.value=name;document.querySelector("#previewBrand").textContent=name.toUpperCase();document.querySelector("#buildName").textContent=name+" Concept";document.querySelectorAll(".brand").forEach(b=>b.classList.toggle("selected",b.dataset.brand===name));const models=vehicleCatalog[name]||[];modelSelect.innerHTML="";models.forEach(row=>{const o=document.createElement("option");o.value=row[0];o.textContent=row[0];o.dataset.from=row[1];o.dataset.to=row[2];modelSelect.append(o)});updateYears();}
-function updateYears(){const selected=modelSelect.selectedOptions[0];yearSelect.innerHTML="";const any=document.createElement("option");any.value="any";any.textContent="All years / generations";yearSelect.append(any);if(!selected)return;for(let y=Number(selected.dataset.from);y<=Number(selected.dataset.to);y++){const o=document.createElement("option");o.value=y;o.textContent=y;yearSelect.append(o)}document.querySelector("#buildName").textContent=(brandSelect.value+" "+(modelSelect.value||"Concept"));}
-brandSelect.addEventListener("change",()=>chooseBrand(brandSelect.value));modelSelect.addEventListener("change",updateYears);yearSelect.addEventListener("change",()=>{document.querySelector("#buildName").textContent=brandSelect.value+" "+modelSelect.value+(yearSelect.value==="any"?"":" · "+yearSelect.value)});
-document.querySelectorAll(".brand").forEach(b=>b.addEventListener("click",()=>chooseBrand(b.dataset.brand)));
-document.querySelectorAll(".swatch").forEach(s=>s.addEventListener("click",()=>{document.querySelectorAll(".swatch").forEach(x=>x.classList.remove("active"));s.classList.add("active");const c=s.dataset.color;document.querySelector("#paintTop").setAttribute("stop-color",c);document.querySelector("#paintBottom").setAttribute("stop-color",c);}));
-document.querySelector("#wheelSelect").addEventListener("change",e=>document.querySelector("#wheels").style.opacity=e.target.selectedIndex===0?"1":String(.8+e.target.selectedIndex*.05));
-document.querySelector("#stance").addEventListener("input",e=>{const y=Number(e.target.value);document.querySelector("#body").setAttribute("transform","translate(0 "+((55-y)*.15)+")");document.querySelector("#wheels").setAttribute("transform","translate(0 "+((55-y)*.4)+")");});
-document.querySelector("#saveBuild").addEventListener("click",()=>{const spec={brand:brandSelect.value,model:modelSelect.value||"Unselected",year:yearSelect.value,color:document.querySelector(".swatch.active")?.dataset.color||"#b7ff35",wheels:document.querySelector("#wheelSelect").value,rideHeight:document.querySelector("#stance").value};const blob=new Blob([JSON.stringify(spec,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="autoforge-build.json";a.click();URL.revokeObjectURL(a.href);document.querySelector("#status").textContent="Build details downloaded as autoforge-build.json";});
+let selectedColor="#b7ff35";
+const garageKey="autoforge.garage.v1";
+function option(value,label,from,to){
+ const el=document.createElement("option");el.value=value;el.textContent=label;
+ if(from!==undefined)el.dataset.from=from;
+ if(to!==undefined)el.dataset.to=to;
+ return el;
+}
+function garageItems(){try{return JSON.parse(localStorage.getItem(garageKey)||"[]");}catch(e){return [];}}
+function currentSpec(){
+ return {id:Date.now()+"-"+Math.random().toString(16).slice(2),brand:brandSelect.value,model:modelSelect.value||"Unselected",year:yearSelect.value,color:selectedColor,wheels:document.querySelector("#wheelSelect").value,rideHeight:document.querySelector("#stance").value,savedAt:new Date().toISOString()};
+}
+function updateGarage(){
+ const items=garageItems(),list=document.querySelector("#garageList");
+ list.replaceChildren();
+ document.querySelector("#garageCount").textContent=items.length+" BUILDS";
+ if(!items.length){
+  const empty=document.createElement("div");empty.className="brand";
+  const p=document.createElement("p");p.textContent="No saved builds yet. Choose a car and save your first spec.";
+  empty.append(p);list.append(empty);return;
+ }
+ items.slice().reverse().forEach(item=>{
+  const card=document.createElement("article");card.className="garage-card";
+  const title=document.createElement("strong");title.textContent=item.brand+" "+item.model;
+  const details=document.createElement("span");details.textContent=(item.year==="any"?"All years":item.year)+" · "+item.color+" · "+item.wheels;
+  const date=document.createElement("span");date.textContent=new Date(item.savedAt).toLocaleString();
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";
+  remove.addEventListener("click",()=>{
+   localStorage.setItem(garageKey,JSON.stringify(garageItems().filter(x=>x.id!==item.id)));updateGarage();
+  });
+  card.append(title,details,date,remove);list.append(card);
+ });
+}
+function updateBuildLabel(){
+ const model=modelSelect.value||"Concept";
+ const year=yearSelect.value;
+ document.querySelector("#buildName").textContent=brandSelect.value+" "+model+(year&&year!=="any"?" · "+year:"");
+ document.querySelector("#previewBrand").textContent=brandSelect.value.toUpperCase();
+}
+function renderModels(){
+ const rows=vehicleCatalog[brandSelect.value]||[];
+ const q=(modelSearch.value||"").trim().toLowerCase();
+ const keep=modelSelect.value;
+ const filtered=rows.filter(row=>String(row[0]).toLowerCase().includes(q));
+ modelSelect.replaceChildren();
+ filtered.forEach(row=>modelSelect.append(option(row[0],row[0]+" · "+row[1]+"–"+row[2],row[1],row[2])));
+ if(filtered.some(row=>row[0]===keep))modelSelect.value=keep;
+ updateYears();
+}
+function updateYears(){
+ const chosen=modelSelect.selectedOptions[0],keep=yearSelect.value;
+ yearSelect.replaceChildren(option("any","All years / generations"));
+ if(chosen){
+  const first=Number(chosen.dataset.from),last=Number(chosen.dataset.to);
+  for(let y=last;y>=first;y--)yearSelect.append(option(String(y),String(y)));
+ }
+ if(Array.from(yearSelect.options).some(x=>x.value===keep))yearSelect.value=keep;
+ updateBuildLabel();
+}
+function renderBrands(){
+ const grid=document.querySelector("#brandGrid"),q=(brandSearch.value||"").trim().toLowerCase();
+ const names=Object.keys(vehicleCatalog).sort((x,y)=>x.localeCompare(y));
+ const shown=names.filter(name=>name.toLowerCase().includes(q));
+ grid.replaceChildren();
+ shown.forEach(name=>{
+  const btn=document.createElement("button");btn.type="button";btn.className="brand"+(name===brandSelect.value?" selected":"");
+  const mark=document.createElement("div");mark.className="brand-mark";mark.textContent=name.toUpperCase();
+  const note=document.createElement("p");note.textContent=(vehicleCatalog[name]||[]).length+" models";
+  btn.append(mark,note);
+  btn.addEventListener("click",()=>{brandSelect.value=name;modelSearch.value="";renderModels();renderBrands();document.querySelector("#builder").scrollIntoView({behavior:"smooth"});});
+  grid.append(btn);
+ });
+ document.querySelector("#brandCount").textContent=shown.length+" of "+names.length+" makes";
+}
+async function loadCatalog(){
+ try{
+  const response=await fetch("./data/vehicle-catalog.json",{cache:"no-cache"});
+  if(!response.ok)throw new Error("Catalog HTTP "+response.status);
+  vehicleCatalog=await response.json();
+  const names=Object.keys(vehicleCatalog).sort((x,y)=>x.localeCompare(y));
+  brandSelect.replaceChildren(...names.map(name=>option(name,name)));
+  brandSelect.value=names.includes("Porsche")?"Porsche":names[0];
+  renderModels();renderBrands();updateGarage();
+  const total=Object.values(vehicleCatalog).reduce((sum,items)=>sum+items.length,0);
+  document.querySelector("#status").textContent="Loaded "+names.length+" makes and "+total+" model entries.";
+ }catch(error){
+  document.querySelector("#status").textContent="Catalog could not load. Check that data/vehicle-catalog.json is published.";
+  console.error(error);
+ }
+}
+brandSelect.addEventListener("change",()=>{modelSearch.value="";renderModels();renderBrands();});
+modelSelect.addEventListener("change",updateYears);
+yearSelect.addEventListener("change",updateBuildLabel);
+modelSearch.addEventListener("input",renderModels);
+brandSearch.addEventListener("input",renderBrands);
+document.querySelectorAll(".swatch").forEach(sw=>{
+ sw.addEventListener("click",()=>{
+  document.querySelectorAll(".swatch").forEach(x=>x.classList.remove("active"));
+  sw.classList.add("active");selectedColor=sw.dataset.color;
+  document.querySelector("#paintTop").setAttribute("stop-color",selectedColor);
+  document.querySelector("#paintBottom").setAttribute("stop-color",selectedColor);
+ });
+});
+document.querySelector("#wheelSelect").addEventListener("change",event=>{
+ const colors=["#b7ff35","#e8e8e8","#d97706","#7dd3fc"];
+ document.querySelectorAll("#wheels circle:nth-child(2n)").forEach(el=>el.setAttribute("stroke",colors[event.target.selectedIndex]||colors[0]));
+});
+document.querySelector("#stance").addEventListener("input",event=>{
+ const n=Number(event.target.value);
+ document.querySelector("#body").setAttribute("transform","translate(0 "+((55-n)*.15)+")");
+ document.querySelector("#wheels").setAttribute("transform","translate(0 "+((55-n)*.4)+")");
+});
+document.querySelector("#saveBuild").addEventListener("click",()=>{
+ const items=garageItems();items.push(currentSpec());localStorage.setItem(garageKey,JSON.stringify(items));
+ updateGarage();document.querySelector("#status").textContent="Saved to My Garage on this device.";
+});
+document.querySelector("#downloadBuild").addEventListener("click",()=>{
+ const spec=currentSpec();delete spec.id;delete spec.savedAt;
+ const blob=new Blob([JSON.stringify(spec,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="autoforge-build.json";link.click();URL.revokeObjectURL(url);
+ document.querySelector("#status").textContent="Build spec downloaded.";
+});
 loadCatalog();
 </script>
 </body></html>
