@@ -21,12 +21,34 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-s
 .notice{color:#8e96a4;font-size:11px;margin-top:12px}
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:55px}.hero-art{min-height:230px}.builder{grid-template-columns:1fr}.brand-grid{grid-template-columns:repeat(3,1fr)}.garage-list{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:12px}.wrap{padding:0 18px}.hero h1{letter-spacing:-3px}.preview{min-height:320px}}
 @media(max-width:520px){nav a:not(:last-child){display:none}.header-cta{padding:10px 13px}.brand-grid{grid-template-columns:1fr 1fr}.garage-list{grid-template-columns:1fr}.brand-search{align-items:stretch;flex-direction:column}.controls,.preview{padding:18px}.section-head{align-items:start;flex-direction:column}.hero-actions{flex-wrap:wrap}}
+
+/* Interactive 3D showroom */
+.showroom{margin:35px 0 72px}.showroom-shell{display:grid;grid-template-columns:255px minmax(0,1fr);gap:14px}
+.showroom-side,.showroom-stage{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#15191f,#0c0e12)}
+.showroom-side{padding:20px}.showroom-side h3{margin:0 0 15px;font-size:15px}.showroom-kicker{font-size:10px;letter-spacing:1.7px;color:var(--accent);font-weight:800;text-transform:uppercase}
+.showroom-brands{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 22px}
+.showroom-brands button,.showroom-models button{border:1px solid var(--line);background:#0b0d11;color:#cbd1da;border-radius:9px;padding:10px;text-align:left;font-size:11px;font-weight:800}
+.showroom-brands button.active,.showroom-models button.active{border-color:var(--accent);background:#1a2112;color:white}
+.showroom-models{display:grid;gap:7px}.showroom-models button{font-weight:600}
+.showroom-caption{font-size:10px;line-height:1.6;color:var(--muted);margin-top:18px}
+.showroom-stage{position:relative;min-height:460px;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#2b3541 0,#171d25 42%,#090c11 100%)}
+#autoforge3d{position:absolute;inset:0}.showroom-stage canvas{display:block;width:100%;height:100%}
+.showroom-overlay{position:absolute;z-index:2;pointer-events:none;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.showroom-overlay strong{display:block;font-size:12px;letter-spacing:1px}.showroom-overlay small{display:block;color:#9ba6b3;font-size:9px;letter-spacing:1.3px;margin-top:5px}
+.showroom-actions{position:absolute;z-index:3;right:16px;bottom:16px;display:flex;gap:7px}
+.showroom-actions button{pointer-events:auto;border:1px solid #ffffff35;background:#0a0d12d9;color:#fff;border-radius:9px;padding:10px 13px;font-size:11px}
+.showroom-actions button:hover{border-color:var(--accent);color:var(--accent)}
+.showroom-hint{position:absolute;z-index:2;bottom:20px;left:19px;color:#aab4c0;font-size:9px;letter-spacing:1.2px;pointer-events:none}
+.showroom-loading{position:absolute;inset:0;display:grid;place-items:center;color:#b7c0ca;font-size:10px;letter-spacing:2px;pointer-events:none;z-index:1}
+.showroom-loading.off{display:none}
+@media(max-width:850px){.showroom-shell{grid-template-columns:1fr}.showroom-side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.showroom-side .showroom-caption{grid-column:1/-1}.showroom-stage{min-height:390px}}
+@media(max-width:520px){.showroom-side{display:block}.showroom-stage{min-height:320px}.showroom-brands{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <header class="wrap">
 <a class="logo" href="#">AUTO<span>FORGE</span></a>
-<nav><a href="#builder">Configurator</a><a href="#brands">Brands</a><a href="#about">About</a></nav>
+<nav><a href="#showroom">3D Showroom</a><a href="#builder">Configurator</a><a href="#brands">Brands</a><a href="#about">About</a></nav>
 <a class="header-cta" href="#builder">Start building ↗</a>
 </header>
 <main class="wrap">
@@ -34,7 +56,23 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-s
 <div><div class="eyebrow">Your vision. Your machine.</div><h1>BUILD YOUR<br><em>DREAM.</em></h1><p>A premium car customization playground. Choose a machine, dial in your style, and forge a build that feels like yours.</p><div class="hero-actions"><a class="primary" href="#builder">Open configurator ↗</a><a class="secondary" href="#brands">Explore brands</a></div></div>
 <div class="hero-art"><div class="car-shape"><svg viewBox="0 0 700 260" role="img" aria-label="Stylized sports car illustration"><defs><linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8e0e8"/><stop offset=".55" stop-color="#737f8b"/><stop offset="1" stop-color="#343b45"/></linearGradient></defs><path d="M70 176 L100 145 180 128 260 65 Q290 45 345 45 L470 58 Q505 64 540 110 L610 135 640 165 630 193 80 199Z" fill="url(#paint)" stroke="#eef2f5" stroke-opacity=".55" stroke-width="3"/><path d="M270 77 Q295 59 345 60 L450 70 495 112 240 112Z" fill="#121b25" stroke="#8b9aa9" stroke-width="3"/><path d="M360 62 L360 111" stroke="#788797" stroke-width="3"/><path d="M90 164 L170 151 205 151 195 175 88 182Z" fill="#b7ff35"/><path d="M535 128 L605 146 612 164 553 159Z" fill="#e8f3ff"/><path d="M210 180 L480 180" stroke="#d9e1e8" stroke-opacity=".5" stroke-width="4"/><circle cx="190" cy="190" r="48" fill="#090b0e" stroke="#a6b0bc" stroke-width="8"/><circle cx="190" cy="190" r="23" fill="#252c35" stroke="#b7ff35" stroke-width="4"/><circle cx="530" cy="190" r="48" fill="#090b0e" stroke="#a6b0bc" stroke-width="8"/><circle cx="530" cy="190" r="23" fill="#252c35" stroke="#b7ff35" stroke-width="4"/></svg></div><div class="art-caption">AUTO FORGE / DESIGN CONCEPT</div></div>
 </section>
-<section id="builder"><div class="section-head"><div><div class="eyebrow">Live customization</div><h2>Your build starts here.</h2><p>Choose a brand and model, then make it your own.</p></div><span class="pill">CONFIGURATOR PREVIEW</span></div>
+
+<section id="showroom" class="showroom">
+ <div class="section-head"><div><div class="eyebrow">Interactive 3D studio</div><h2>Step inside the showroom.</h2><p>Choose a vehicle category and explore the exterior from every angle.</p></div><span class="pill">LIVE 3D VIEWER</span></div>
+ <div class="showroom-shell">
+  <aside class="showroom-side">
+   <div><div class="showroom-kicker">01 / Manufacturer</div><h3>Choose a make</h3><div class="showroom-brands" id="afBrands"><button class="active" data-make="Porsche">PORSCHE</button><button data-make="Lamborghini">LAMBORGHINI</button><button data-make="Audi">AUDI</button><button data-make="BMW">BMW</button></div></div>
+   <div><div class="showroom-kicker">02 / Model</div><h3 id="afMakeTitle">Porsche models</h3><div class="showroom-models" id="afModels"><button class="active" data-model="GT Coupe">GT Coupe</button><button data-model="Sport Coupe">Sport Coupe</button><button data-model="Track Edition">Track Edition</button></div></div>
+   <p class="showroom-caption">The 3D preview currently uses an original, unbranded coupe model. Manufacturer/model selectors are navigation previews; matching licensed 3D assets will be added as they are sourced.</p>
+  </aside>
+  <div class="showroom-stage" id="afStage">
+   <div id="autoforge3d"></div><div class="showroom-loading" id="afLoading">LOADING VEHICLE MODEL…</div>
+   <div class="showroom-overlay"><div><strong id="afVehicleName">PORSCHE GT COUPE</strong><small>EXTERIOR / GLTF MODEL</small></div><span class="pill">360° INTERACTIVE</span></div>
+   <div class="showroom-hint">CLICK + DRAG TO ROTATE &nbsp; · &nbsp; SCROLL TO ZOOM</div>
+   <div class="showroom-actions"><button id="afReset">↺ Reset</button><button id="afLeft">↶</button><button id="afRight">↷</button><button id="afFull">⛶ Expand</button></div>
+  </div>
+ </div>
+</section>\n<section id="builder"><div class="section-head"><div><div class="eyebrow">Live customization</div><h2>Your build starts here.</h2><p>Choose a brand and model, then make it your own.</p></div><span class="pill">CONFIGURATOR PREVIEW</span></div>
 <div class="builder">
 <aside class="controls"><h3>Build settings</h3>
 <div class="field"><label for="brandSelect">Manufacturer</label><select id="brandSelect"><option>Loading catalog…</option></select></div>
@@ -215,5 +253,41 @@ document.querySelector("#downloadBuild").addEventListener("click",()=>{
 });
 loadCatalog();
 </script>
-</body>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const host=document.getElementById('autoforge3d'),stage=document.getElementById('afStage'),loading=document.getElementById('afLoading');
+if(host&&stage){
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,100);
+ camera.position.set(6,3.1,6);
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+ const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.65,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=3.1;controls.maxDistance=11;controls.maxPolarAngle=Math.PI*.49;controls.autoRotate=true;controls.autoRotateSpeed=.55;
+ scene.add(new THREE.HemisphereLight(0xd9e7fa,0x242a32,2));
+ const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(4,7,5);scene.add(key);
+ const rim=new THREE.DirectionalLight(0x9abfff,2.2);rim.position.set(-5,3,-4);scene.add(rim);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(5,80),new THREE.MeshStandardMaterial({color:0x161d25,roughness:.76,metalness:.18}));floor.rotation.x=-Math.PI/2;floor.position.y=-.025;scene.add(floor);
+ const grid=new THREE.GridHelper(12,36,0x566273,0x303943);grid.position.y=-.018;scene.add(grid);
+ new GLTFLoader().load('https://cdn.3dassets.dev/assets/32488/v1/model.glb',g=>{
+  const car=g.scene;const bounds=new THREE.Box3().setFromObject(car),center=bounds.getCenter(new THREE.Vector3());car.position.sub(center);car.position.y+=.665;scene.add(car);loading.classList.add('off');
+ },undefined,error=>{loading.textContent='MODEL UNAVAILABLE — CHECK YOUR CONNECTION';console.error('AutoForge model load failed',error)});
+ function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+ new ResizeObserver(resize).observe(host);resize();
+ function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+ document.getElementById('afReset').onclick=()=>{camera.position.set(6,3.1,6);controls.target.set(0,.65,0);controls.autoRotate=true;controls.update()};
+ document.getElementById('afLeft').onclick=()=>{controls.autoRotate=false;controls.rotateLeft(Math.PI/7);controls.update()};
+ document.getElementById('afRight').onclick=()=>{controls.autoRotate=false;controls.rotateLeft(-Math.PI/7);controls.update()};
+ document.getElementById('afFull').onclick=()=>{if(!document.fullscreenElement)stage.requestFullscreen?.();else document.exitFullscreen?.()};
+}
+const modelSets={Porsche:['GT Coupe','Sport Coupe','Track Edition'],Lamborghini:['Supercar','V10 Coupe','Track Edition'],Audi:['RS Sportback','R8 Coupe','S Line'],BMW:['M3 Sedan','M4 Coupe','M Series']};
+let make='Porsche';
+function chooseModel(model){document.querySelectorAll('#afModels button').forEach(b=>b.classList.toggle('active',b.dataset.model===model));document.getElementById('afVehicleName').textContent=(make+' '+model).toUpperCase()}
+function chooseMake(next){make=next;document.querySelectorAll('#afBrands button').forEach(b=>b.classList.toggle('active',b.dataset.make===make));document.getElementById('afMakeTitle').textContent=make+' models';const target=document.getElementById('afModels');target.replaceChildren(...modelSets[make].map((model,i)=>{const b=document.createElement('button');b.dataset.model=model;b.textContent=model;if(i===0)b.classList.add('active');b.onclick=()=>chooseModel(model);return b}));chooseModel(modelSets[make][0])}
+document.querySelectorAll('#afBrands button').forEach(b=>b.onclick=()=>chooseMake(b.dataset.make));
+document.querySelectorAll('#afModels button').forEach(b=>b.onclick=()=>chooseModel(b.dataset.model));
+}
+</script>\n</body>
 </html>
