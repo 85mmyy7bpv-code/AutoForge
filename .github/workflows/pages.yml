@@ -24,14 +24,58 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Validate site files and vehicle catalog
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const vm = require("node:vm");
+
+          const html = fs.readFileSync("index.html", "utf8");
+          const catalog = JSON.parse(fs.readFileSync("data/vehicle-catalog.json", "utf8"));
+          const directory = JSON.parse(fs.readFileSync("data/brands.json", "utf8"));
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+
+          if (scripts.length === 0) throw new Error("index.html has no inline application script.");
+          for (const [index, match] of scripts.entries()) {
+            new vm.Script(match[1], { filename: `index.html:inline-script-${index + 1}.js` });
+          }
+
+          if (!directory || !Array.isArray(directory.brands) || directory.brands.length === 0) {
+            throw new Error("data/brands.json must contain a non-empty brands array.");
+          }
+
+          let modelCount = 0;
+          for (const [make, models] of Object.entries(catalog)) {
+            if (!Array.isArray(models)) throw new Error(`Models for ${make} must be an array.`);
+            const seen = new Set();
+            for (const row of models) {
+              if (!Array.isArray(row) || row.length < 3 || typeof row[0] !== "string" || !row[0].trim()) {
+                throw new Error(`Invalid model row for ${make}: ${JSON.stringify(row)}`);
+              }
+              const start = Number(row[1]);
+              const end = Number(row[2]);
+              if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1880 || end < start) {
+                throw new Error(`Invalid year range for ${make} / ${row[0]}.`);
+              }
+              const key = row[0].trim().toLowerCase();
+              if (seen.has(key)) throw new Error(`Duplicate model ${row[0]} under ${make}.`);
+              seen.add(key);
+              modelCount++;
+            }
+          }
+
+          console.log(`Validated ${Object.keys(catalog).length} makes, ${modelCount} model entries, ${directory.brands.length} brand listings, and ${scripts.length} inline script(s).`);
+          NODE
+
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload website files
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: .
 
       - name: Deploy website
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
