@@ -194,6 +194,4 @@ document.querySelector("#downloadBuild").addEventListener("click",()=>{
  link.href=url;link.download="autoforge-build.json";link.click();URL.revokeObjectURL(url);
  document.querySelector("#status").textContent="Build spec downloaded.";
 });
-loadCatalog();\nfetch("./data/brands.json").then(r=>r.json()).then(d=>{brandSelect.innerHTML="";d.brands.forEach(name=>{const opt=document.createElement("option");opt.value=name;opt.textContent=name;brandSelect.append(opt);});brandSelect.value="Porsche";const g=document.querySelector("#brandDirectory");d.brands.forEach(name=>{const b=document.createElement("button");b.className="brand";b.dataset.brand=name;const m=document.createElement("div");m.className="brand-mark";m.textContent=name.toUpperCase();const p=document.createElement("p");p.textContent="Browse "+name+" models";b.append(m,p);b.addEventListener("click",()=>{brandSelect.value=name;chooseBrand(name);document.querySelector("#builder").scrollIntoView({behavior:"smooth"});});g.append(b);});}).catch(console.error);
-</script>
-</body></html>
+loadCatalog();
