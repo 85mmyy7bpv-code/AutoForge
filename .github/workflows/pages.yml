@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate site files and vehicle catalog
         shell: bash
@@ -34,7 +34,7 @@ jobs:
           const html = fs.readFileSync("index.html", "utf8");
           const catalog = JSON.parse(fs.readFileSync("data/vehicle-catalog.json", "utf8"));
           const directory = JSON.parse(fs.readFileSync("data/brands.json", "utf8"));
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 
           if (scripts.length === 0) throw new Error("index.html has no inline application script.");
           for (const [index, match] of scripts.entries()) {
